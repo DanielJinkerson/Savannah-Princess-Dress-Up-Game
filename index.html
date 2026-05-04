@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Princess Designer Pro</title>
+<style>
+  :root {
+    --pink: #ff85a2;
+    --purple: #b185ff;
+    --bg: #fff5f7;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif, 'Segoe UI';
+    background-color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    margin: 0;
+  }
+
+  .game-container {
+    display: flex;
+    gap: 25px;
+    background: white;
+    padding: 25px;
+    border-radius: 30px;
+    box-shadow: 0 15px 35px rgba(255, 133, 162, 0.2);
+    max-width: 1000px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* --- FIX: THE LAYER SYSTEM --- */
+  .doll-box {
+    position: relative;
+    width: 380px;
+    height: 600px;
+    background: #fff;
+    border: 4px solid var(--pink);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    /* This prevents the "Broken Image" icon from showing up */
+  }
+
+  /* Hide layers that don't have an image selected */
+  .layer:not([src]), .layer[src=""], .layer[src="#"] {
+    visibility: hidden;
+  }
+
+  #layer-base { z-index: 1; visibility: visible !important; }
+  #layer-legs { z-index: 2; }
+  #layer-feet { z-index: 3; }
+  #layer-body { z-index: 4; }
+  #layer-accessories { z-index: 5; }
+  #layer-head { z-index: 6; }
+
+  /* --- UI CONTROLS --- */
+  .ui-panel {
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .tab {
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #f0f0f0;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .tab.active {
+    background: var(--pink);
+    color: white;
+    box-shadow: 0 4px 10px rgba(255, 133, 162, 0.3);
+  }
+
+  .wardrobe-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    background: #fdfdfd;
+    padding: 15px;
+    border: 2px solid #f0f0f0;
+    border-radius: 20px;
+    min-height: 250px;
+    max-height: 380px;
+    overflow-y: auto;
+  }
+
+  .item-card {
+    aspect-ratio: 1;
+    background: white;
+    border: 2px solid #eee;
+    border-radius: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: transform 0.1s;
+  }
+
+  .item-card:hover { transform: scale(1.05); border-color: var(--pink); }
+  .item-card img { max-width: 90%; max-height: 90%; }
+
+  .footer-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 10px;
+  }
+
+  .btn {
+    padding: 16px;
+    border: none;
+    border-radius: 15px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .btn-add { background: var(--purple); }
+  .btn-download { background: #4ade80; }
+  .btn-reset { background: #ff5e5e; font-size: 0.8rem; padding: 10px; }
+
+  .upload-area {
+    background: #f8f8f8;
+    padding: 12px;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 2px dashed #ddd;
+  }
+
+  select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+
+  <h1 style="color: var(--pink); font-size: 2.2rem; margin-bottom: 20px;">✨ Princess Outfit Designer ✨</h1>
+
+  <div class="game-container">
+    <div class="doll-box">
+      <img id="layer-base" class="layer" src="princess.png">
+      
+      <img id="layer-legs" class="layer" src="">
+      <img id="layer-feet" class="layer" src="">
+      <img id="layer-body" class="layer" src="">
+      <img id="layer-accessories" class="layer" src="">
+      <img id="layer-head" class="layer" src="">
+    </div>
+
+    <div class="ui-panel">
+      <div class="nav-tabs">
+        <button class="tab active" onclick="changeTab('body', this)">Dresses</button>
+        <button class="tab" onclick="changeTab('head', this)">Head</button>
+        <button class="tab" onclick="changeTab('legs', this)">Bottoms</button>
+        <button class="tab" onclick="changeTab('feet', this)">Shoes</button>
+        <button class="tab" onclick="changeTab('accessories', this)">Extras</button>
+      </div>
+
+      <div id="closet-display" class="wardrobe-grid">
+        </div>
+
+      <div class="footer-btns">
+        <div class="upload-area">
+          <label style="font-weight: bold; font-size: 0.9rem;">1. Choose Category:</label>
+          <select id="upload-cat">
+            <option value="body">Dress / Top</option>
+            <option value="head">Crown / Hat</option>
+            <option value="legs">Skirt / Pants</option>
+            <option value="feet">Shoes</option>
+            <option value="accessories">Accessory</option>
+          </select>
+          <button class="btn btn-add" onclick="document.getElementById('hidden-file').click()">2. Upload Your Drawing</button>
+          <input type="file" id="hidden-file" hidden onchange="handleNewUpload(event)">
+        </div>
+
+        <a href="Body template.jpg" download class="btn btn-download">🖨️ Download My Template</a>
+        <button class="btn btn-reset" onclick="resetCloset()">Clear All Designs</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let currentTab = 'body';
+  
+  // Persistent Save Logic
+  let myCloset = JSON.parse(localStorage.getItem('savedOutfits')) || {
+    body: [], legs: [], head: [], feet: [], accessories: []
+  };
+
+  function changeTab(category, element) {
+    currentTab = category;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    element.classList.add('active');
+    refreshClosetUI();
+  }
+
+  function refreshClosetUI() {
+    const grid = document.getElementById('closet-display');
+    grid.innerHTML = '';
+
+    // Fix for the Broken Icon: Use a transparent 1x1 pixel instead of empty string
+    const transparentPixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+    // "Take Off" Button
+    const noneBtn = document.createElement('div');
+    noneBtn.className = 'item-card';
+    noneBtn.innerHTML = '<span style="font-size: 24px;">❌</span>';
+    noneBtn.onclick = () => {
+      document.getElementById(`layer-${currentTab}`).src = transparentPixel;
+    };
+    grid.appendChild(noneBtn);
+
+    // Show saved items
+    myCloset[currentTab].forEach((imgData) => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `<img src="${imgData}">`;
+      card.onclick = () => {
+        document.getElementById(`layer-${currentTab}`).src = imgData;
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  function handleNewUpload(e) {
+    const file = e.target.files[0];
+    const category = document.getElementById('upload-cat').value;
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const imgData = event.target.result;
+      
+      // Save to browser memory
+      myCloset[category].push(imgData);
+      localStorage.setItem('savedOutfits', JSON.stringify(myCloset));
+      
+      // Auto-wear the new item
+      document.getElementById(`layer-${category}`).src = imgData;
+      
+      refreshClosetUI();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetCloset() {
+    if(confirm("Do you want to delete all your drawings and start over?")) {
+      localStorage.removeItem('savedOutfits');
+      location.reload();
+    }
+  }
+
+  // Run on start
+  refreshClosetUI();
+</script>
+</body>
+</html>
